@@ -13,5 +13,24 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the PagerDuty / Opsgenie integration, created from the Gladys JavaScript template.
+- PagerDuty (REST API v2, US and EU regions) and Opsgenie (Alert and Schedule APIs, US and EU
+  regions) accounts, read at a configurable interval (one minute minimum).
+- Devices: one per PagerDuty service and one for the Opsgenie account (triggered and acknowledged
+  incident counters, latest open incident), one per on-call schedule (who is on call).
+- Scene triggers: new incident, incident acknowledged, incident resolved, on-call changed.
+- Scene actions: trigger, acknowledge and resolve an incident (PagerDuty Events API v2, Opsgenie
+  alerts), refresh the incidents.
+- Dashboard widget "On-call board": open incidents, who is on call, refresh button.
+- "Test the connection" button in the configuration.
+- Documentation in English, French, German and Spanish, and a cover image.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+
+### Removed
+
+- The template examples: demo devices, Open-Meteo weather driver, demo scene trigger, scene action
+  and widget.
 
 [Unreleased]: https://github.com/prohand/gladys-pagerduty-opsgenie/commits/main

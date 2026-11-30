@@ -1,12 +1,10 @@
 # PagerDuty / Opsgenie
 
-Astreintes et incidents
-
-_Intégration PagerDuty / Opsgenie pour Gladys Assistant._
+On-call schedules and incidents from PagerDuty and Opsgenie in Gladys: who is on call, the open incidents on the dashboard, scene triggers on new, acknowledged and resolved incidents, and scene actions to page someone from Gladys.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-pagerduty-opsgenie/issues).
+> Cloud integration: it needs a PagerDuty REST API key, an Opsgenie API key, or both.
 
 ## Install
 

@@ -22,6 +22,12 @@ Include, when you can:
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
+## Secrets
+
+The integration stores the PagerDuty and Opsgenie keys in the Gladys configuration and only sends
+them to the PagerDuty and Opsgenie APIs, over HTTPS. It never writes them to its logs. A read-only
+PagerDuty REST API key is enough to read the incidents and the on-call.
+
 ## Scope
 
 In scope: the code of this repository and the Docker image it publishes.

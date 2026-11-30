@@ -1,31 +1,42 @@
 // -----------------------------------------------------------------------------
 // Integration configuration.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// The user fills it in Gladys, from the `config_schema` of
+// `gladys-assistant-integration.json`; the SDK fetches it (`getConfig()`) and
+// notifies every change (`onConfigUpdated()`). This module provides the
+// defaults and normalizes the received object, so the rest of the code never
+// deals with `undefined`, padded keys or numbers typed as strings.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+export const REGIONS = { US: 'us', EU: 'eu' };
+
+// Gladys polls the cloud services no faster than once a minute: both APIs are
+// rate-limited per account, and an on-call rotation does not move faster.
+export const MIN_POLL_FREQUENCY = 60;
+export const MAX_POLL_FREQUENCY = 3600;
+
+// Defaults: they MUST match the `default` values of the manifest config_schema
+// (test/manifest.test.js checks it).
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  pagerduty_api_key: '',
+  pagerduty_routing_key: '',
+  pagerduty_region: REGIONS.US,
+  opsgenie_api_key: '',
+  opsgenie_region: REGIONS.US,
+  poll_frequency: 60,
 };
+
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const region = (value) => (value === REGIONS.EU ? REGIONS.EU : REGIONS.US);
+
+function pollFrequency(value) {
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds)) {
+    return DEFAULT_CONFIG.poll_frequency;
+  }
+  return Math.min(MAX_POLL_FREQUENCY, Math.max(MIN_POLL_FREQUENCY, Math.round(seconds)));
+}
 
 /**
  * Merge the user config with the defaults.
@@ -33,13 +44,20 @@ export const DEFAULT_CONFIG = {
  */
 export function normalizeConfig(raw = {}) {
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    pagerduty_api_key: text(raw.pagerduty_api_key),
+    pagerduty_routing_key: text(raw.pagerduty_routing_key),
+    pagerduty_region: region(raw.pagerduty_region),
+    opsgenie_api_key: text(raw.opsgenie_api_key),
+    opsgenie_region: region(raw.opsgenie_region),
+    poll_frequency: pollFrequency(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
   };
 }
+
+/** True when the PagerDuty REST API can be read (incidents, on-call). */
+export const hasPagerDutyApi = (config) => config.pagerduty_api_key !== '';
+
+/** True when PagerDuty incidents can be sent (Events API v2). */
+export const hasPagerDutyEvents = (config) => config.pagerduty_routing_key !== '';
+
+/** True when the Opsgenie API can be used (read and write share one key). */
+export const hasOpsgenie = (config) => config.opsgenie_api_key !== '';

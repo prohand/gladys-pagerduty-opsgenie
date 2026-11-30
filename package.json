@@ -2,7 +2,7 @@
   "name": "gladys-pagerduty-opsgenie",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "PagerDuty and Opsgenie on-call schedules and incidents in Gladys Assistant.",
   "type": "module",
   "main": "index.js",
   "scripts": {

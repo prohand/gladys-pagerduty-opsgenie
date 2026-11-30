@@ -3,177 +3,1227 @@
   "type": "device",
   "name": "PagerDuty / Opsgenie",
   "description": {
-    "en": "Astreintes et incidents",
-    "fr": "Intégration PagerDuty / Opsgenie pour Gladys Assistant.",
-    "de": "PagerDuty / Opsgenie-Integration für Gladys Assistant.",
-    "es": "Integración de PagerDuty / Opsgenie para Gladys Assistant."
+    "en": "On-call schedules and incidents from PagerDuty and Opsgenie in Gladys.",
+    "fr": "Astreintes et incidents PagerDuty et Opsgenie dans Gladys.",
+    "de": "Bereitschaftsdienste und Vorfälle aus PagerDuty und Opsgenie in Gladys.",
+    "es": "Guardias e incidentes de PagerDuty y Opsgenie en Gladys."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-pagerduty-opsgenie:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-pagerduty-opsgenie/main/cover.png",
   "categories": ["servers", "notifications"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Fill in PagerDuty, Opsgenie or both. The integration reads the open incidents and who is on call at the chosen interval, and can page someone from a scene.",
+        "fr": "Renseignez PagerDuty, Opsgenie ou les deux. L'intégration lit les incidents ouverts et les personnes d'astreinte à l'intervalle choisi, et peut alerter quelqu'un depuis une scène.",
+        "de": "Füllen Sie PagerDuty, Opsgenie oder beides aus. Die Integration liest die offenen Vorfälle und die Bereitschaft im gewählten Intervall und kann aus einer Szene heraus jemanden alarmieren.",
+        "es": "Rellene PagerDuty, Opsgenie o ambos. La integración lee los incidentes abiertos y quién está de guardia con el intervalo elegido, y puede avisar a alguien desde una escena."
+      }
+    },
+    {
+      "key": "pagerduty",
+      "type": "section",
+      "label": {
+        "en": "PagerDuty",
+        "fr": "PagerDuty",
+        "de": "PagerDuty",
+        "es": "PagerDuty"
+      },
+      "description": {
+        "en": "The REST API key (read-only is enough) reads the incidents and the schedules. The Events API v2 integration key of a service lets the scenes trigger, acknowledge and resolve incidents on it.",
+        "fr": "La clé d'API REST (lecture seule suffit) lit les incidents et les plannings. La clé d'intégration Events API v2 d'un service permet aux scènes d'y déclencher, acquitter et résoudre des incidents.",
+        "de": "Der REST-API-Schlüssel (Nur-Lesen genügt) liest die Vorfälle und Dienstpläne. Der Events-API-v2-Integrationsschlüssel eines Dienstes erlaubt den Szenen, dort Vorfälle auszulösen, zu bestätigen und zu lösen.",
+        "es": "La clave de API REST (basta con solo lectura) lee los incidentes y los calendarios. La clave de integración Events API v2 de un servicio permite a las escenas activar, reconocer y resolver incidentes en él."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://support.pagerduty.com/main/docs/api-access-keys",
+          "label": {
+            "en": "PagerDuty API keys",
+            "fr": "Clés d'API PagerDuty",
+            "de": "PagerDuty-API-Schlüssel",
+            "es": "Claves de API de PagerDuty"
+          }
+        },
+        {
+          "url": "https://support.pagerduty.com/main/docs/services-and-integrations",
+          "label": {
+            "en": "Events API v2 integration",
+            "fr": "Intégration Events API v2",
+            "de": "Events-API-v2-Integration",
+            "es": "Integración Events API v2"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "pagerduty_api_key",
+      "type": "secret",
+      "label": {
+        "en": "PagerDuty REST API key",
+        "fr": "Clé d'API REST PagerDuty",
+        "de": "PagerDuty-REST-API-Schlüssel",
+        "es": "Clave de API REST de PagerDuty"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "e.g. u+AbCdEfGhIjKlMnOpQr",
+        "fr": "ex. u+AbCdEfGhIjKlMnOpQr",
+        "de": "z. B. u+AbCdEfGhIjKlMnOpQr",
+        "es": "p. ej. u+AbCdEfGhIjKlMnOpQr"
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "pagerduty_routing_key",
+      "type": "secret",
+      "label": {
+        "en": "PagerDuty integration key (Events API v2)",
+        "fr": "Clé d'intégration PagerDuty (Events API v2)",
+        "de": "PagerDuty-Integrationsschlüssel (Events API v2)",
+        "es": "Clave de integración de PagerDuty (Events API v2)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Optional: only to send incidents from Gladys.",
+        "fr": "Facultative : seulement pour envoyer des incidents depuis Gladys.",
+        "de": "Optional: nur, um Vorfälle aus Gladys zu senden.",
+        "es": "Opcional: solo para enviar incidentes desde Gladys."
+      },
+      "placeholder": {
+        "en": "32 characters",
+        "fr": "32 caractères",
+        "de": "32 Zeichen",
+        "es": "32 caracteres"
+      },
+      "required": false
     },
     {
-      "key": "unit",
+      "key": "pagerduty_region",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "PagerDuty region",
+        "fr": "Région PagerDuty",
+        "de": "PagerDuty-Region",
+        "es": "Región de PagerDuty"
+      },
       "required": false,
-      "default": "celsius",
+      "default": "us",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "us",
+          "label": {
+            "en": "United States (default)",
+            "fr": "États-Unis (par défaut)",
+            "de": "USA (Standard)",
+            "es": "Estados Unidos (predeterminado)"
+          }
+        },
+        {
+          "value": "eu",
+          "label": {
+            "en": "Europe",
+            "fr": "Europe",
+            "de": "Europa",
+            "es": "Europa"
+          }
+        }
+      ]
+    },
+    {
+      "key": "opsgenie",
+      "type": "section",
+      "label": {
+        "en": "Opsgenie",
+        "fr": "Opsgenie",
+        "de": "Opsgenie",
+        "es": "Opsgenie"
+      },
+      "description": {
+        "en": "Create an API integration in Opsgenie (Settings → Integrations → API) with the read and the create and update rights, then paste its key.",
+        "fr": "Créez une intégration API dans Opsgenie (Settings → Integrations → API) avec les droits de lecture et de création et mise à jour, puis collez sa clé.",
+        "de": "Legen Sie in Opsgenie eine API-Integration an (Settings → Integrations → API) mit Lese- sowie Erstell- und Änderungsrechten und fügen Sie ihren Schlüssel ein.",
+        "es": "Cree una integración API en Opsgenie (Settings → Integrations → API) con permisos de lectura y de creación y actualización, y pegue su clave."
+      },
+      "links": [
+        {
+          "url": "https://support.atlassian.com/opsgenie/docs/create-a-default-api-integration/",
+          "label": {
+            "en": "Opsgenie API integration",
+            "fr": "Intégration API Opsgenie",
+            "de": "Opsgenie-API-Integration",
+            "es": "Integración API de Opsgenie"
+          }
+        }
+      ]
+    },
+    {
+      "key": "opsgenie_api_key",
+      "type": "secret",
+      "label": {
+        "en": "Opsgenie API key",
+        "fr": "Clé d'API Opsgenie",
+        "de": "Opsgenie-API-Schlüssel",
+        "es": "Clave de API de Opsgenie"
+      },
+      "placeholder": {
+        "en": "e.g. 0a1b2c3d-…",
+        "fr": "ex. 0a1b2c3d-…",
+        "de": "z. B. 0a1b2c3d-…",
+        "es": "p. ej. 0a1b2c3d-…"
+      },
+      "required": false
+    },
+    {
+      "key": "opsgenie_region",
+      "type": "select",
+      "label": {
+        "en": "Opsgenie region",
+        "fr": "Région Opsgenie",
+        "de": "Opsgenie-Region",
+        "es": "Región de Opsgenie"
+      },
+      "required": false,
+      "default": "us",
+      "options": [
+        {
+          "value": "us",
+          "label": {
+            "en": "United States (default)",
+            "fr": "États-Unis (par défaut)",
+            "de": "USA (Standard)",
+            "es": "Estados Unidos (predeterminado)"
+          }
+        },
+        {
+          "value": "eu",
+          "label": {
+            "en": "Europe",
+            "fr": "Europe",
+            "de": "Europa",
+            "es": "Europa"
+          }
+        }
       ]
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the incidents and the on-call are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des incidents et des astreintes, en secondes (une minute minimum).",
+        "de": "Wie oft Vorfälle und Bereitschaft gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de los incidentes y las guardias, en segundos (un minuto como mínimo)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "incident_triggered",
+      "label": {
+        "en": "New incident",
+        "fr": "Nouvel incident",
+        "de": "Neuer Vorfall",
+        "es": "Nuevo incidente"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A PagerDuty incident or an Opsgenie alert was opened.",
+        "fr": "Un incident PagerDuty ou une alerte Opsgenie a été ouvert.",
+        "de": "Ein PagerDuty-Vorfall oder ein Opsgenie-Alarm wurde geöffnet.",
+        "es": "Se ha abierto un incidente de PagerDuty o una alerta de Opsgenie."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "PagerDuty service or Opsgenie account",
+            "fr": "Service PagerDuty ou compte Opsgenie",
+            "de": "PagerDuty-Dienst oder Opsgenie-Konto",
+            "es": "Servicio de PagerDuty o cuenta de Opsgenie"
+          }
         },
         {
-          "key": "target",
+          "key": "provider",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        },
+        {
+          "key": "urgency",
+          "type": "multi_select",
+          "label": {
+            "en": "Urgency",
+            "fr": "Urgence",
+            "de": "Dringlichkeit",
+            "es": "Urgencia"
+          },
+          "options": [
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haute",
+                "de": "Hoch",
+                "es": "Alta"
+              }
+            },
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Basse",
+                "de": "Niedrig",
+                "es": "Baja"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "title",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Incident title",
+            "fr": "Titre de l'incident",
+            "de": "Titel des Vorfalls",
+            "es": "Título del incidente"
+          }
+        },
+        {
+          "key": "service",
+          "type": "string",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          }
+        },
+        {
+          "key": "urgency",
+          "type": "string",
+          "label": {
+            "en": "Urgency (high or low)",
+            "fr": "Urgence (high ou low)",
+            "de": "Dringlichkeit (high oder low)",
+            "es": "Urgencia (high o low)"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "string",
+          "label": {
+            "en": "Provider (pagerduty or opsgenie)",
+            "fr": "Fournisseur (pagerduty ou opsgenie)",
+            "de": "Anbieter (pagerduty oder opsgenie)",
+            "es": "Proveedor (pagerduty u opsgenie)"
+          }
+        },
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          }
+        },
+        {
+          "key": "incident_number",
+          "type": "number",
+          "label": {
+            "en": "Incident number",
+            "fr": "Numéro de l'incident",
+            "de": "Vorfallnummer",
+            "es": "Número del incidente"
+          }
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Incident link",
+            "fr": "Lien vers l'incident",
+            "de": "Link zum Vorfall",
+            "es": "Enlace al incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "incident_acknowledged",
+      "label": {
+        "en": "Incident acknowledged",
+        "fr": "Incident acquitté",
+        "de": "Vorfall bestätigt",
+        "es": "Incidente reconocido"
+      },
+      "description": {
+        "en": "Someone acknowledged an open incident.",
+        "fr": "Quelqu'un a acquitté un incident ouvert.",
+        "de": "Jemand hat einen offenen Vorfall bestätigt.",
+        "es": "Alguien ha reconocido un incidente abierto."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "PagerDuty service or Opsgenie account",
+            "fr": "Service PagerDuty ou compte Opsgenie",
+            "de": "PagerDuty-Dienst oder Opsgenie-Konto",
+            "es": "Servicio de PagerDuty o cuenta de Opsgenie"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "multi_select",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        },
+        {
+          "key": "urgency",
+          "type": "multi_select",
+          "label": {
+            "en": "Urgency",
+            "fr": "Urgence",
+            "de": "Dringlichkeit",
+            "es": "Urgencia"
+          },
+          "options": [
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haute",
+                "de": "Hoch",
+                "es": "Alta"
+              }
+            },
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Basse",
+                "de": "Niedrig",
+                "es": "Baja"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Incident title",
+            "fr": "Titre de l'incident",
+            "de": "Titel des Vorfalls",
+            "es": "Título del incidente"
+          }
+        },
+        {
+          "key": "service",
+          "type": "string",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          }
+        },
+        {
+          "key": "urgency",
+          "type": "string",
+          "label": {
+            "en": "Urgency (high or low)",
+            "fr": "Urgence (high ou low)",
+            "de": "Dringlichkeit (high oder low)",
+            "es": "Urgencia (high o low)"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "string",
+          "label": {
+            "en": "Provider (pagerduty or opsgenie)",
+            "fr": "Fournisseur (pagerduty ou opsgenie)",
+            "de": "Anbieter (pagerduty oder opsgenie)",
+            "es": "Proveedor (pagerduty u opsgenie)"
+          }
+        },
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          }
+        },
+        {
+          "key": "incident_number",
+          "type": "number",
+          "label": {
+            "en": "Incident number",
+            "fr": "Numéro de l'incident",
+            "de": "Vorfallnummer",
+            "es": "Número del incidente"
+          }
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Incident link",
+            "fr": "Lien vers l'incident",
+            "de": "Link zum Vorfall",
+            "es": "Enlace al incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "incident_resolved",
+      "label": {
+        "en": "Incident resolved",
+        "fr": "Incident résolu",
+        "de": "Vorfall gelöst",
+        "es": "Incidente resuelto"
+      },
+      "description": {
+        "en": "An incident was resolved (an Opsgenie alert closed).",
+        "fr": "Un incident a été résolu (une alerte Opsgenie fermée).",
+        "de": "Ein Vorfall wurde gelöst (ein Opsgenie-Alarm geschlossen).",
+        "es": "Se ha resuelto un incidente o cerrado una alerta de Opsgenie."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "PagerDuty service or Opsgenie account",
+            "fr": "Service PagerDuty ou compte Opsgenie",
+            "de": "PagerDuty-Dienst oder Opsgenie-Konto",
+            "es": "Servicio de PagerDuty o cuenta de Opsgenie"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "multi_select",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        },
+        {
+          "key": "urgency",
+          "type": "multi_select",
+          "label": {
+            "en": "Urgency",
+            "fr": "Urgence",
+            "de": "Dringlichkeit",
+            "es": "Urgencia"
+          },
+          "options": [
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haute",
+                "de": "Hoch",
+                "es": "Alta"
+              }
+            },
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Basse",
+                "de": "Niedrig",
+                "es": "Baja"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Incident title",
+            "fr": "Titre de l'incident",
+            "de": "Titel des Vorfalls",
+            "es": "Título del incidente"
+          }
+        },
+        {
+          "key": "service",
+          "type": "string",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          }
+        },
+        {
+          "key": "urgency",
+          "type": "string",
+          "label": {
+            "en": "Urgency (high or low)",
+            "fr": "Urgence (high ou low)",
+            "de": "Dringlichkeit (high oder low)",
+            "es": "Urgencia (high o low)"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "string",
+          "label": {
+            "en": "Provider (pagerduty or opsgenie)",
+            "fr": "Fournisseur (pagerduty ou opsgenie)",
+            "de": "Anbieter (pagerduty oder opsgenie)",
+            "es": "Proveedor (pagerduty u opsgenie)"
+          }
+        },
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          }
+        },
+        {
+          "key": "incident_number",
+          "type": "number",
+          "label": {
+            "en": "Incident number",
+            "fr": "Numéro de l'incident",
+            "de": "Vorfallnummer",
+            "es": "Número del incidente"
+          }
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Incident link",
+            "fr": "Lien vers l'incident",
+            "de": "Link zum Vorfall",
+            "es": "Enlace al incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "on_call_changed",
+      "label": {
+        "en": "On-call changed",
+        "fr": "Changement d'astreinte",
+        "de": "Bereitschaft gewechselt",
+        "es": "Cambio de guardia"
+      },
+      "description": {
+        "en": "Someone else is now on call on a schedule.",
+        "fr": "Quelqu'un d'autre est désormais d'astreinte sur un planning.",
+        "de": "Auf einem Dienstplan hat jetzt jemand anderes Bereitschaft.",
+        "es": "Ahora otra persona está de guardia en un calendario."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Schedule",
+            "fr": "Planning",
+            "de": "Dienstplan",
+            "es": "Calendario"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "multi_select",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "schedule",
+          "type": "string",
+          "label": {
+            "en": "Schedule",
+            "fr": "Planning",
+            "de": "Dienstplan",
+            "es": "Calendario"
+          }
+        },
+        {
+          "key": "on_call",
+          "type": "string",
+          "label": {
+            "en": "Now on call",
+            "fr": "Désormais d'astreinte",
+            "de": "Jetzt in Bereitschaft",
+            "es": "Ahora de guardia"
+          }
+        },
+        {
+          "key": "previous_on_call",
+          "type": "string",
+          "label": {
+            "en": "Previously on call",
+            "fr": "Précédemment d'astreinte",
+            "de": "Bisher in Bereitschaft",
+            "es": "Anteriormente de guardia"
+          }
+        },
+        {
+          "key": "provider",
+          "type": "string",
+          "label": {
+            "en": "Provider (pagerduty or opsgenie)",
+            "fr": "Fournisseur (pagerduty ou opsgenie)",
+            "de": "Anbieter (pagerduty oder opsgenie)",
+            "es": "Proveedor (pagerduty u opsgenie)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "trigger_incident",
+      "label": {
+        "en": "Trigger an incident",
+        "fr": "Déclencher un incident",
+        "de": "Vorfall auslösen",
+        "es": "Activar un incidente"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Page the on-call person: opens a PagerDuty incident or an Opsgenie alert.",
+        "fr": "Alerte la personne d'astreinte : ouvre un incident PagerDuty ou une alerte Opsgenie.",
+        "de": "Alarmiert die Bereitschaft: öffnet einen PagerDuty-Vorfall oder einen Opsgenie-Alarm.",
+        "es": "Avisa a la persona de guardia: abre un incidente de PagerDuty o una alerta de Opsgenie."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "provider",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          },
+          "placeholder": {
+            "en": "e.g. Freezer too warm",
+            "fr": "ex. Congélateur trop chaud",
+            "de": "z. B. Gefrierschrank zu warm",
+            "es": "p. ej. Congelador demasiado caliente"
+          },
+          "required": true
+        },
+        {
+          "key": "details",
+          "type": "string",
+          "label": {
+            "en": "Details",
+            "fr": "Détails",
+            "de": "Details",
+            "es": "Detalles"
+          }
+        },
+        {
+          "key": "severity",
+          "type": "select",
+          "label": {
+            "en": "Severity",
+            "fr": "Gravité",
+            "de": "Schweregrad",
+            "es": "Gravedad"
+          },
+          "default": "error",
+          "options": [
+            {
+              "value": "critical",
+              "label": {
+                "en": "Critical",
+                "fr": "Critique",
+                "de": "Kritisch",
+                "es": "Crítica"
+              }
+            },
+            {
+              "value": "error",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            },
+            {
+              "value": "warning",
+              "label": {
+                "en": "Warning",
+                "fr": "Avertissement",
+                "de": "Warnung",
+                "es": "Advertencia"
+              }
+            },
+            {
+              "value": "info",
+              "label": {
+                "en": "Information",
+                "fr": "Information",
+                "de": "Information",
+                "es": "Información"
+              }
+            }
+          ]
+        },
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          },
+          "description": {
+            "en": "Optional. Reuse it to update the same incident instead of opening a new one.",
+            "fr": "Facultative. La réutiliser met à jour le même incident au lieu d'en ouvrir un nouveau.",
+            "de": "Optional. Wiederverwenden, um denselben Vorfall zu aktualisieren statt einen neuen zu öffnen.",
+            "es": "Opcional. Reutilícela para actualizar el mismo incidente en lugar de abrir uno nuevo."
+          },
+          "placeholder": {
+            "en": "e.g. freezer-temperature",
+            "fr": "ex. temperature-congelateur",
+            "de": "z. B. gefrierschrank-temperatur",
+            "es": "p. ej. temperatura-congelador"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "acknowledge_incident",
+      "label": {
+        "en": "Acknowledge an incident",
+        "fr": "Acquitter un incident",
+        "de": "Vorfall bestätigen",
+        "es": "Reconocer un incidente"
+      },
+      "description": {
+        "en": "Acknowledge an incident by its key, which stops the escalation.",
+        "fr": "Acquitte un incident par sa clé, ce qui arrête l'escalade.",
+        "de": "Bestätigt einen Vorfall über seinen Schlüssel und stoppt die Eskalation.",
+        "es": "Reconoce un incidente por su clave, lo que detiene la escalada."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "provider",
+          "type": "select",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        },
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          },
+          "description": {
+            "en": "PagerDuty dedup key or Opsgenie alias, e.g. the output of \"Trigger an incident\".",
+            "fr": "Clé de déduplication PagerDuty ou alias Opsgenie, par exemple la sortie de « Déclencher un incident ».",
+            "de": "PagerDuty-Dedup-Schlüssel oder Opsgenie-Alias, z. B. die Ausgabe von „Vorfall auslösen“.",
+            "es": "Clave de deduplicación de PagerDuty o alias de Opsgenie, p. ej. la salida de «Activar un incidente»."
+          },
+          "placeholder": {
+            "en": "e.g. freezer-temperature",
+            "fr": "ex. temperature-congelateur",
+            "de": "z. B. gefrierschrank-temperatur",
+            "es": "p. ej. temperatura-congelador"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "resolve_incident",
+      "label": {
+        "en": "Resolve an incident",
+        "fr": "Résoudre un incident",
+        "de": "Vorfall lösen",
+        "es": "Resolver un incidente"
+      },
+      "description": {
+        "en": "Resolve a PagerDuty incident or close an Opsgenie alert by its key.",
+        "fr": "Résout un incident PagerDuty ou ferme une alerte Opsgenie par sa clé.",
+        "de": "Löst einen PagerDuty-Vorfall oder schließt einen Opsgenie-Alarm über seinen Schlüssel.",
+        "es": "Resuelve un incidente de PagerDuty o cierra una alerta de Opsgenie por su clave."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "provider",
+          "type": "select",
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Dienst",
+            "es": "Servicio"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": {
+                "en": "PagerDuty",
+                "fr": "PagerDuty",
+                "de": "PagerDuty",
+                "es": "PagerDuty"
+              }
+            },
+            {
+              "value": "opsgenie",
+              "label": {
+                "en": "Opsgenie",
+                "fr": "Opsgenie",
+                "de": "Opsgenie",
+                "es": "Opsgenie"
+              }
+            }
+          ]
+        },
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          },
+          "description": {
+            "en": "PagerDuty dedup key or Opsgenie alias, e.g. the output of \"Trigger an incident\".",
+            "fr": "Clé de déduplication PagerDuty ou alias Opsgenie, par exemple la sortie de « Déclencher un incident ».",
+            "de": "PagerDuty-Dedup-Schlüssel oder Opsgenie-Alias, z. B. die Ausgabe von „Vorfall auslösen“.",
+            "es": "Clave de deduplicación de PagerDuty o alias de Opsgenie, p. ej. la salida de «Activar un incidente»."
+          },
+          "placeholder": {
+            "en": "e.g. freezer-temperature",
+            "fr": "ex. temperature-congelateur",
+            "de": "z. B. gefrierschrank-temperatur",
+            "es": "p. ej. temperatura-congelador"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "incident_key",
+          "type": "string",
+          "label": {
+            "en": "Incident key",
+            "fr": "Clé de l'incident",
+            "de": "Vorfallschlüssel",
+            "es": "Clave del incidente"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_incidents",
+      "label": {
+        "en": "Refresh the incidents",
+        "fr": "Rafraîchir les incidents",
+        "de": "Vorfälle aktualisieren",
+        "es": "Actualizar los incidentes"
+      },
+      "description": {
+        "en": "Read the accounts now and count the open incidents.",
+        "fr": "Lit les comptes maintenant et compte les incidents ouverts.",
+        "de": "Liest die Konten jetzt und zählt die offenen Vorfälle.",
+        "es": "Lee las cuentas ahora y cuenta los incidentes abiertos."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "open_incidents",
+          "type": "number",
+          "label": {
+            "en": "Open incidents",
+            "fr": "Incidents ouverts",
+            "de": "Offene Vorfälle",
+            "es": "Incidentes abiertos"
+          }
+        },
+        {
+          "key": "triggered_incidents",
+          "type": "number",
+          "label": {
+            "en": "Triggered incidents",
+            "fr": "Incidents déclenchés",
+            "de": "Ausgelöste Vorfälle",
+            "es": "Incidentes activados"
+          }
+        },
+        {
+          "key": "acknowledged_incidents",
+          "type": "number",
+          "label": {
+            "en": "Acknowledged incidents",
+            "fr": "Incidents acquittés",
+            "de": "Bestätigte Vorfälle",
+            "es": "Incidentes reconocidos"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "on_call_board",
+      "label": {
+        "en": "On-call board",
+        "fr": "Tableau des astreintes",
+        "de": "Bereitschaftsübersicht",
+        "es": "Panel de guardias"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Open incidents, who is on call, and a refresh button.",
+        "fr": "Incidents ouverts, personnes d'astreinte et bouton de rafraîchissement.",
+        "de": "Offene Vorfälle, wer Bereitschaft hat, und eine Aktualisieren-Schaltfläche.",
+        "es": "Incidentes abiertos, quién está de guardia y un botón de actualización."
+      },
+      "icon": "bell",
+      "action_timeout_seconds": 60
     }
   ]
 }
