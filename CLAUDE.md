@@ -32,15 +32,22 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/monitor.js                    refresh loop: snapshots -> devices, states, scene events, status
+src/providers/pagerduty.js        PagerDuty REST API v2 (read) + Events API v2 (send)
+src/providers/opsgenie.js         Opsgenie Alert / Schedule APIs (read and send)
+src/providers/index.js            enabled accounts + provider-independent incident commands
+src/model.js                      common snapshot model (services, schedules, incidents)
+src/devices/index.js              device catalog built from the snapshots
+src/devices/<type>.js             one device type per file (service.js, schedule.js)
+src/events.js                     scene triggers: diff of two snapshots (manifest `scene_triggers`)
+src/actions.js                    Configuration screen buttons (manifest `actions`)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/fakeApis.js                  in-memory PagerDuty / Opsgenie APIs replacing fetch (no network)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
